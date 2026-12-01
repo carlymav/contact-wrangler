@@ -1,0 +1,51 @@
+name: Build Windows app
+
+on:
+  push:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/windows-app.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest pyinstaller
+
+      - name: Run tests
+        run: python -m pytest -q tests
+
+      - name: Check the app window loads
+        run: python -c "import contact_wrangler.gui"
+
+      - name: Build ContactWrangler.exe
+        run: pyinstaller --noconfirm --onefile --windowed --name ContactWrangler --icon app.ico --add-data "app.ico;." ContactWrangler.py
+
+      - name: Check the exe runs (command-line mode)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import sys; sys.path.insert(0, "tests")
+          import test_cleanup as t
+          open("sample-icloud.vcf", "w", newline="").write(t.ICLOUD.replace("\n", "\r\n"))
+          open("sample-google.vcf", "w", newline="").write(t.GOOGLE.replace("\n", "\r\n"))
+          PY
+          ./dist/ContactWrangler.exe sample-icloud.vcf sample-google.vcf --out smoke --no-download
+          test -f smoke/contacts-clean.vcf && test -f smoke/report.html
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ContactWrangler-Windows
+          path: desktop/dist/ContactWrangler.exe
+          retention-days: 90

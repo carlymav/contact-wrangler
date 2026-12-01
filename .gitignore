@@ -1,0 +1,14 @@
+# Never commit real contact data to this public repo
+*.vcf
+*.vcard
+*.csv
+contact-wrangler-results/
+Contact Wrangler */
+
+# Python / build output
+__pycache__/
+*.pyc
+.pytest_cache/
+desktop/build/
+desktop/dist/
+desktop/*.spec

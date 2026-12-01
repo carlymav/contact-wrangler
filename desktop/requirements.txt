@@ -1,0 +1,2 @@
+phonenumbers>=8.13
+Pillow>=10
