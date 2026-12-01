@@ -116,7 +116,8 @@ def _decode_bytes(data: bytes) -> str:
 
 
 def _unfold(text: str) -> list[str]:
-    raw = re.split(r"\r\n|\r|\n", text)
+    # blank lines carry no meaning; dropping them first keeps folded values (photos) intact
+    raw = [l for l in re.split(r"\r\n|\r|\n", text) if l != ""]
     lines: list[str] = []
     for line in raw:
         if line[:1] in (" ", "\t") and lines:

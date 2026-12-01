@@ -137,7 +137,7 @@ def run(tmp_path, *texts, **kw):
     files = []
     for i, t in enumerate(texts):
         f = tmp_path / f"in{i}.vcf"
-        f.write_text(t.replace("\n", "\r\n"), encoding="utf-8")
+        f.write_bytes(t.replace("\n", "\r\n").encode("utf-8"))
         files.append(str(f))
     out = tmp_path / "out"
     summary = pipeline.run(files, str(out), core.Options(), download_photos=False, progress=lambda m: None, **kw)
@@ -227,3 +227,9 @@ def test_scale_1500_contacts(tmp_path):
         f"BEGIN:VCARD\nVERSION:3.0\nFN:Person {i}\nN:{i};Person;;;\nTEL:+1 212 555 {i % 10000:04d}\nEND:VCARD\n" for i in range(1500))
     s, cards, _ = run(tmp_path, many, many)
     assert s["input_total"] == 3000 and s["output_total"] == 1500
+
+
+def test_stray_blank_lines_do_not_break_photos():
+    text = ICLOUD.replace("\n", "\r\r\n")   # what a double line-ending conversion produces
+    data, _ = vcard.binary_value(vcard.parse(text)[0].first("PHOTO"))
+    assert data and data[:3] == b"\xff\xd8\xff"
