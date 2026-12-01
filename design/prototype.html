@@ -1,0 +1,314 @@
+<title>Contact Wrangler Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, product design review
+   IDEA a shipped iPhone app sitting on a studio desk, with the designer's notes beside it
+   PICTURE the working phone prototype, tappable, every screen live
+   COLOUR white page, rodeo orange #ff5a1f app accent, iOS grouped greys, ink #111
+   TYPE Figtree 800 for page titles, system SF inside the phone
+   LAYOUT laptop: title row, phone left + screen guide right; phone: title, phone, guide */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#121418,#eef0f3);--mute:light-dark(#5b616b,#a3a9b3);--line:light-dark(#e3e5e9,#2a2e35);--acc:#ff5a1f;--acc2:light-dark(#fff1ea,#3a1d12);--field:light-dark(#fff6f1,#1a1512);
+--a-bg:light-dark(#f2f2f7,#000);--a-card:light-dark(#fff,#1c1c1e);--a-ink:light-dark(#000,#fff);--a-mute:light-dark(#8a8a8e,#8d8d93);--a-sep:light-dark(#e5e5ea,#38383a);--a-fill:light-dark(#e9e9ee,#2c2c2e);--blue:#0a84ff;--red:#ff3b30;--green:#30b158}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-weight:800;font-size:26px;line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+h3{font-size:18px;margin:0 0 4px}
+.lede{color:var(--mute);max-width:62ch;margin:0 0 28px;font-size:17px}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.desk{background:var(--field);border-radius:28px;padding:28px}
+.guide{display:grid;gap:10px}
+.g{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:14px 16px;font:inherit;cursor:pointer}
+.g:hover{border-color:var(--acc)}
+.g[aria-current=true]{border-color:var(--acc);background:var(--acc2)}
+.g p{margin:0;color:var(--mute);font-size:15px}
+.g b{color:var(--ink)}
+.hint{font-size:14px;color:var(--mute);margin:14px 0 0}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cols p,.cols li{color:var(--mute);font-size:16px}
+.cols ol,.cols ul{padding-left:20px;margin:6px 0}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center;margin:20px 0 4px}
+.node{border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-weight:600}
+.node.hub{border-color:var(--acc);background:var(--acc2)}
+.node small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.arr{color:var(--acc);font-weight:800;font-size:22px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.desk{justify-self:center}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.desk{padding:0;background:none}.flow{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg);justify-self:center}}
+
+/* phone */
+.phone{width:min(372px,calc(100vw - 32px));height:760px;border-radius:52px;background:#111;padding:11px;box-shadow:0 0 0 2px #3a3a3c inset,0 20px 40px -24px rgba(0,0,0,.5)}
+.scr{position:relative;height:100%;border-radius:42px;overflow:hidden;background:var(--a-bg);color:var(--a-ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 4px;font-weight:600;font-size:15px;flex:none}
+.sb .isl{width:110px;height:30px;background:#000;border-radius:20px}
+.body{flex:1;overflow-y:auto;padding:0 16px 16px}
+.nav{display:flex;justify-content:space-between;align-items:center;min-height:40px;font-size:17px}
+.nav button,.lnk{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:6px 0}
+.big{font-size:32px;font-weight:700;letter-spacing:-.01em;margin:2px 0 10px}
+.search{display:flex;gap:6px;align-items:center;background:var(--a-fill);border-radius:10px;padding:7px 10px;color:var(--a-mute)}
+.search input{border:0;background:none;font:inherit;font-size:16px;color:var(--a-ink);flex:1;outline:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.chip{flex:none;border:0;border-radius:16px;padding:6px 12px;background:var(--a-card);color:var(--a-ink);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);color:#fff}
+.health{display:flex;gap:10px;align-items:center;background:var(--a-card);border-radius:12px;padding:10px 12px;margin-top:10px;border:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.health i{flex:none;width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:#fff;font-style:normal}
+.health small{display:block;color:var(--a-mute);font-size:13px}
+.list{background:var(--a-card);border-radius:12px;overflow:hidden}
+.row{display:flex;gap:10px;align-items:center;padding:9px 12px;border:0;border-bottom:1px solid var(--a-sep);background:none;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.row:last-child{border-bottom:0}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px}
+.nm{flex:1}
+.nm small{display:block;color:var(--a-mute);font-size:13px}
+.acc{display:flex;gap:3px;flex:none}
+.pill{font-size:11px;font-weight:600;border-radius:5px;padding:1px 5px;color:#fff}
+.ic{background:#2f8cff}.gm{background:#ea4335}
+.warn{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--a-mute);display:grid;place-items:center;color:#fff;font-size:13px}
+.ck.on{background:var(--acc);border-color:var(--acc)}
+.sec{color:var(--a-mute);font-size:13px;margin:16px 4px 6px}
+.card{background:var(--a-card);border-radius:12px;padding:12px;margin-bottom:10px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--a-sep)}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--a-mute)}
+.kv b{font-weight:500;text-align:right}
+.hero{text-align:center;padding:6px 0 10px}
+.hero .av{width:84px;height:84px;font-size:32px;margin:0 auto 8px}
+.hero h3{font-size:24px;font-weight:600;margin:0}
+.hero small{color:var(--a-mute)}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.tg{font-size:13px;border-radius:12px;padding:3px 10px;background:var(--acc2);color:var(--acc);font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--a-fill);border-radius:9px;padding:2px;margin-bottom:12px}
+.seg button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;padding:6px 2px;border-radius:7px;color:var(--a-ink);cursor:pointer}
+.seg button.on{background:var(--a-card);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.vs div{border:1px solid var(--a-sep);border-radius:10px;padding:8px;font-size:14px}
+.vs small{display:block;font-size:11px;font-weight:700;color:var(--a-mute)}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{flex:1;border:0;border-radius:10px;padding:9px 8px;font:inherit;font-size:14px;font-weight:600;background:var(--a-fill);color:var(--a-ink);cursor:pointer;white-space:nowrap}
+.btn.p{background:var(--acc);color:#fff}
+.btn.d{color:var(--red)}
+.empty{text-align:center;color:var(--a-mute);padding:40px 10px}
+.empty b{display:block;color:var(--a-ink);font-size:17px;margin-bottom:4px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--a-card);border-top:1px solid var(--a-sep);padding:6px 0 22px}
+.tabs button{border:0;background:none;font:inherit;font-size:10px;color:var(--a-mute);display:grid;justify-items:center;gap:2px;cursor:pointer;position:relative}
+.tabs button.on{color:var(--acc)}
+.tabs svg{width:24px;height:24px}
+.badge{position:absolute;top:-2px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:9px;font-size:11px;min-width:18px;padding:0 4px}
+.bulk{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--a-card);border-top:1px solid var(--a-sep);padding:8px 6px 24px}
+.bulk button{border:0;background:none;color:var(--acc);font:inherit;font-size:14px;cursor:pointer}
+.bulk button:disabled{color:var(--a-mute)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--a-bg);width:100%;border-radius:14px 14px 0 0;padding:14px 16px 30px}
+.sheet h4{margin:0 0 10px;text-align:center;font-size:15px}
+.toast{position:absolute;left:16px;right:16px;bottom:94px;background:rgba(30,30,32,.94);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;z-index:6}
+.fu .row{cursor:default}
+.od{color:var(--red)!important}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>Contact Wrangler</h1>
+<p class="lede">An iPhone app that puts your iCloud and Gmail contacts in one place, keeps them matching, and lets you tag, clean up and remember the people in them. Tap around the phone below. Everything works with sample contacts.</p>
+<div class="stage">
+  <div class="desk"><div class="phone"><div class="scr" id="app"></div></div></div>
+  <div>
+    <div class="guide" id="guide"></div>
+    <p class="hint">Try these: tap <b>Select</b> on Contacts to tag or delete in bulk, fix a conflict in Cleanup, or open a smart list from Tags.</p>
+  </div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--field)"><div class="wrap">
+<h2>Why Gmail and iCloud drift apart, and the fix</h2>
+<p class="lede" style="margin-bottom:8px">Your iPhone keeps two separate address books, one per account, and shows them merged. When you edit a contact, iOS saves the change to only one of them. The other copy keeps the old details, and Gmail never finds out.</p>
+<div class="flow">
+  <div class="node">iCloud contacts<small>Apple's copy</small></div><div class="arr">⇄</div>
+  <div class="node hub">Contact Wrangler<small>compares every field on your phone</small></div><div class="arr">⇄</div>
+  <div class="node">Gmail contacts<small>Google's copy, added in iPhone Settings</small></div>
+</div>
+<div class="cols" style="margin-top:28px">
+  <div><h3>What the app does</h3><p>Both accounts are already on your iPhone, so the app can read both address books directly. Sync Doctor matches people across them, flags fields that differ, and writes your choice to both. You don't need a server, a login or a subscription.</p></div>
+  <div><h3>A fix you can do today</h3><ol><li>Settings → Apps → Contacts → Default Account: pick <b>one</b> (Gmail if you use Android or Gmail on a computer, iCloud otherwise).</li><li>New contacts then go to that account only.</li><li>The app's "Copy to" bulk action can move the older contacts over.</li></ol></div>
+  <div><h3>Building it without a Mac</h3><ul><li><b>Swift Playgrounds on an iPad</b> can build and run SwiftUI apps.</li><li><b>A rented cloud Mac</b> (about $25–50 a month) runs Xcode in a browser.</li><li>Publishing to the App Store needs a $99/year Apple Developer account.</li></ul></div>
+</div>
+</div></section>
+
+<script>
+{
+const C=[
+{id:'ana',f:'Ana',l:'Reyes',co:'Reyes Dental',ph:'(555) 014-2231',em:'ana@reyesdental.com',tags:['Clients'],acc:['icloud','gmail'],met:'Referred by Priya, Mar 2025',last:'3 weeks ago',lastM:1},
+{id:'ben',f:'Ben',l:'Okafor',co:'',ph:'(555) 310-7782',em:'ben.okafor@gmail.com',tags:['Soccer'],acc:['gmail'],met:'U10 soccer, assistant coach',last:'Yesterday',lastM:0},
+{id:'leah',f:'Leah',l:'Brandt',co:'Hartwell Realty',ph:'(555) 774-0912',em:'leah@hartwell.com',tags:['Clients'],acc:['icloud'],met:'Sold us the house, 2022',last:'8 months ago',lastM:8},
+{id:'leah2',f:'Leah',l:'Brandt',co:'',ph:'',em:'leahb@gmail.com',tags:[],acc:['gmail'],met:'',last:'Never',lastM:99},
+{id:'mike',f:'Mike',l:'Chen',co:'',ph:'(555) 662-1180',em:'',tags:['Neighbors'],acc:['icloud'],met:'Lives at #14',last:'2 months ago',lastM:2},
+{id:'mike2',f:'Michael',l:'Chen',co:'Chen Electric',ph:'5556621180',em:'mike@chenelectric.com',tags:[],acc:['gmail'],met:'',last:'Never',lastM:99},
+{id:'grandma',f:'Grandma',l:'Lou',co:'',ph:'(555) 208-4410',em:'',tags:['Family'],acc:['icloud'],met:'Family',last:'5 weeks ago',lastM:1},
+{id:'kim',f:'Kim',l:'Nguyen',co:'',ph:'(555) 419-3307',em:'kim.n@icloud.com',tags:['Neighbors','Family'],acc:['icloud','gmail'],met:'Book club',last:'Last week',lastM:0},
+{id:'unk',f:'',l:'',co:'',ph:'5550198844',em:'',tags:[],acc:['gmail'],met:'',last:'Never',lastM:99},
+{id:'priya',f:'Priya',l:'Shah',co:'Brightline Studio',ph:'(555) 902-5561',em:'priya@brightline.co',tags:['Work','Clients'],acc:['icloud','gmail'],met:'Old coworker from Acme',last:'4 days ago',lastM:0},
+{id:'sam',f:'Sam',l:'Torres',co:'',ph:'(555) 551-0245',em:'samt@gmail.com',tags:['Soccer'],acc:['icloud','gmail'],met:'Soccer carpool',last:'2 weeks ago',lastM:0},
+{id:'dana',f:'Dana',l:'Whitfield',co:'Brightline Studio',ph:'(555) 201-3344',em:'dana@brightline.co',tags:['Work'],acc:['icloud','gmail'],met:'Conference in Austin, 2024',last:'7 months ago',lastM:7}
+];
+let X=[
+{cid:'dana',field:'Mobile',ic:'(555) 201-3344',gm:'(555) 201-9921'},
+{cid:'priya',field:'Job title',ic:'Design Lead',gm:'Senior Designer'},
+{cid:'kim',field:'Address',ic:'48 Elm St, Apt 2',gm:'48 Elm Street'}
+];
+let D=[['leah','leah2'],['mike','mike2']];
+let FX=[{k:'fmt',t:'Format 3 phone numbers',s:'5556621180 → (555) 662-1180'},{k:'name',t:'1 contact has no name',s:'Only a phone number: (555) 019-8844'}];
+let F=[{cid:'grandma',what:'Call for her birthday',when:'Overdue 2 days',od:1},{cid:'ana',what:'Send a referral thank-you',when:'Today'},{cid:'dana',what:'Check in about the Q1 project',when:'Fri, Dec 4'},{cid:'ben',what:'Return the carpool favor',when:'Next week'}];
+const TAGS=['Family','Work','Clients','Soccer','Neighbors'];
+const COLS=['#ff5a1f','#0a84ff','#30b158','#af52de','#ff9f0a','#ff375f','#5e5ce6','#64d2ff'];
+const S={screen:'list',detail:null,tag:'All',q:'',select:false,sel:new Set(),seg:'sync',sheet:null,toast:''};
+const app=document.getElementById('app'),guide=document.getElementById('guide');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=p=>/^\d{10}$/.test(p)?`(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}`:p;
+const name=c=>(c.f||c.l)?`${c.f} ${c.l}`.trim():'No name';
+const get=id=>C.find(c=>c.id===id);
+const col=c=>COLS[[...c.id].reduce((a,ch)=>a+ch.charCodeAt(0),0)%COLS.length];
+const ini=c=>(c.f||c.l)?((c.f[0]||'')+(c.l[0]||'')):'#';
+const av=c=>`<span class="av" style="background:${col(c)}">${esc(ini(c))}</span>`;
+const pills=c=>`<span class="acc">${c.acc.includes('icloud')?'<span class="pill ic">iCloud</span>':''}${c.acc.includes('gmail')?'<span class="pill gm">Gmail</span>':''}</span>`;
+const out=c=>X.some(x=>x.cid===c.id);
+const issues=()=>X.length+D.length+FX.length;
+const SMART={
+ 'Out of sync':c=>out(c),
+ 'Only in iCloud':c=>c.acc.length===1&&c.acc[0]==='icloud',
+ 'Only in Gmail':c=>c.acc.length===1&&c.acc[0]==='gmail',
+ 'No contact in 6+ months':c=>c.lastM>=6
+};
+const I={
+ people:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6z"/></svg>',
+ wand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20 15 9M14 4v3M19 9h3M18 5l2-2M11 6 9 4M18 12l2 2"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0z"/></svg>',
+ tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5" fill="currentColor"/></svg>'
+};
+const GUIDE=[
+ {k:'list',t:'Contacts',p:'All your iCloud and Gmail contacts in one list, with tags, search and a cleanup counter. Tap Select to tag, copy or delete many at once.'},
+ {k:'detail',t:'Contact card',p:'The details iOS doesn’t keep: how you met, when you last talked, follow-ups, and which accounts hold this person.'},
+ {k:'cleanup',t:'Cleanup and Sync Doctor',p:'<b>The fix for out-of-sync contacts.</b> See each field where iCloud and Gmail disagree, pick the right one, and it’s saved to both. It also merges duplicates and tidies formatting.'},
+ {k:'follow',t:'Follow-ups',p:'Reminders tied to a person, so you remember to call Grandma or thank a referral.'},
+ {k:'tags',t:'Tags and smart lists',p:'Your own groups, plus automatic lists such as Out of sync, Only in Gmail and No contact in 6+ months.'}
+];
+const tick=()=>document.querySelectorAll('.g').forEach(b=>b.setAttribute('aria-current',b.dataset.k===S.screen));
+guide.innerHTML=GUIDE.map(g=>`<button class="g" data-k="${g.k}"><h3>${g.t}</h3><p>${g.p}</p></button>`).join('');
+guide.addEventListener('click',e=>{const b=e.target.closest('.g');if(!b)return;const k=b.dataset.k;S.select=false;S.sheet=null;if(k==='detail')S.detail=S.detail||'dana';S.screen=k;render()});
+
+function filtered(){
+ const q=S.q.toLowerCase();
+ return C.filter(c=>{
+  if(S.tag!=='All'){if(SMART[S.tag]){if(!SMART[S.tag](c))return false}else if(!c.tags.includes(S.tag))return false}
+  return !q||(name(c)+' '+c.co+' '+c.em+' '+c.ph).toLowerCase().includes(q);
+ }).sort((a,b)=>(a.l||'\uffff')<(b.l||'\uffff')?-1:(a.l||'\uffff')>(b.l||'\uffff')?1:0);
+}
+function vList(){
+ const L=filtered(),n=issues();
+ const chips=[...(SMART[S.tag]?[S.tag]:[]),'All',...TAGS];
+ return `<div class="nav"><span></span><button data-a="select">${S.select?'Done':'Select'}</button></div>
+ <div class="big">Contacts</div>
+ <label class="search">⌕ <input id="q" placeholder="Search ${C.length} contacts" value="${esc(S.q)}" autocomplete="off"></label>
+ ${n&&!S.select?`<button class="health" data-a="go" data-v="cleanup"><i>${I.wand.replace('<svg','<svg width="18" height="18"')}</i><span><b>${n} things to clean up</b><small>${X.length} out of sync · ${D.length} duplicate${D.length===1?'':'s'} · ${FX.length} fix-ups</small></span></button>`:''}
+ <div class="chips">${chips.map(t=>`<button class="chip ${S.tag===t?'on':''}" data-a="tag" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+ ${L.length?`<div class="list">${L.map(c=>`<button class="row" data-a="${S.select?'pick':'open'}" data-v="${c.id}">
+  ${S.select?`<span class="ck ${S.sel.has(c.id)?'on':''}">${S.sel.has(c.id)?'✓':''}</span>`:''}${av(c)}
+  <span class="nm">${esc(name(c))}<small>${esc(c.co||(c.f?c.tags.join(', '):fmt(c.ph))||' ')}</small></span>
+  ${out(c)?'<span class="warn" title="Out of sync"></span>':''}${pills(c)}</button>`).join('')}</div>`
+ :`<div class="empty"><b>No matches</b>Try another tag or search.</div>`}`;
+}
+function vDetail(){
+ const c=get(S.detail)||C[0];const x=X.filter(z=>z.cid===c.id);const f=F.find(z=>z.cid===c.id);
+ return `<div class="nav"><button data-a="go" data-v="list">‹ Contacts</button><span class="lnk">Edit</span></div>
+ <div class="hero">${av(c)}<h3>${esc(name(c))}</h3><small>${esc(c.co)}</small>
+ <div class="tagrow">${c.tags.map(t=>`<span class="tg">${esc(t)}</span>`).join('')}<button class="tg" style="border:0;cursor:pointer" data-a="addtag" data-v="${c.id}">+ Tag</button></div></div>
+ <div class="sec">How you know them</div>
+ <div class="card"><div class="kv"><span>How we met</span><b>${esc(c.met||'Add a note')}</b></div>
+ <div class="kv"><span>Last talked</span><b>${esc(c.last)}</b></div>
+ <div class="kv"><span>Follow-up</span><b ${f&&f.od?'class="od"':''}>${f?esc(f.what+' · '+f.when):'None set'}</b></div></div>
+ <div class="sec">Info</div>
+ <div class="card">${c.ph?`<div class="kv"><span>mobile</span><b style="color:var(--blue)">${esc(fmt(c.ph))}</b></div>`:''}${c.em?`<div class="kv"><span>email</span><b style="color:var(--blue)">${esc(c.em)}</b></div>`:''}</div>
+ <div class="sec">Saved in</div>
+ <div class="card"><div class="kv"><span>Accounts</span>${pills(c)}</div>
+ <div class="kv"><span>Status</span><b style="color:${x.length?'var(--acc)':'var(--green)'}">${x.length?x.length+' field'+(x.length>1?'s':'')+' differ':(c.acc.length>1?'In sync':'In one account')}</b></div>
+ ${x.length?`<button class="btn p" style="width:100%;margin-top:6px" data-a="go" data-v="cleanup">Fix in Sync Doctor</button>`:''}
+ ${c.acc.length===1?`<button class="btn" style="width:100%;margin-top:6px" data-a="copy1" data-v="${c.id}">Copy to ${c.acc[0]==='icloud'?'Gmail':'iCloud'}</button>`:''}</div>`;
+}
+function vCleanup(){
+ const segs=[['sync','Out of sync',X.length],['dup','Duplicates',D.length],['fix','Fix-ups',FX.length]];
+ let inner='';
+ if(S.seg==='sync')inner=X.length?X.map((x,i)=>{const c=get(x.cid);return `<div class="card"><div style="display:flex;gap:10px;align-items:center">${av(c)}<span class="nm"><b>${esc(name(c))}</b><small>${esc(x.field)} doesn’t match</small></span></div>
+  <div class="vs"><div><small>ICLOUD</small>${esc(x.ic)}</div><div><small>GMAIL</small>${esc(x.gm)}</div></div>
+  <div class="btns"><button class="btn" data-a="res" data-v="${i}" data-w="iCloud">Use iCloud</button><button class="btn" data-a="res" data-v="${i}" data-w="Gmail">Use Gmail</button></div></div>`}).join('')
+  :'<div class="empty"><b>Everything matches</b>iCloud and Gmail have the same details.</div>';
+ if(S.seg==='dup')inner=D.length?D.map(([a,b],i)=>{const A=get(a),B=get(b);return `<div class="card"><div class="vs">${[A,B].map(c=>`<div>${pills(c)}<b style="display:block;margin-top:4px">${esc(name(c))}</b>${esc(c.co||'')}<br>${esc(fmt(c.ph)||c.em)}</div>`).join('')}</div>
+  <div class="btns"><button class="btn p" data-a="merge" data-v="${i}">Merge into one</button><button class="btn" data-a="nodup" data-v="${i}">Not the same</button></div></div>`}).join('')
+  :'<div class="empty"><b>No duplicates</b>Nice and tidy.</div>';
+ if(S.seg==='fix')inner=FX.length?FX.map((x,i)=>`<div class="card"><b>${esc(x.t)}</b><div style="color:var(--a-mute);font-size:13px;margin:2px 0 8px">${esc(x.s)}</div><button class="btn p" style="width:100%" data-a="fix" data-v="${i}">Fix</button></div>`).join('')
+  :'<div class="empty"><b>All fixed</b>Numbers and names look good.</div>';
+ return `<div class="nav"></div><div class="big">Cleanup</div>
+ <div class="seg">${segs.map(([k,t,n])=>`<button class="${S.seg===k?'on':''}" data-a="seg" data-v="${k}">${t}${n?' ('+n+')':''}</button>`).join('')}</div>${inner}`;
+}
+function vFollow(){
+ return `<div class="nav"></div><div class="big">Follow-ups</div>${F.length?`<div class="list fu">${F.map((f,i)=>{const c=get(f.cid);return `<div class="row"><button class="ck" style="background:none;cursor:pointer" data-a="done" data-v="${i}" aria-label="Mark done"></button>${av(c)}
+ <span class="nm">${esc(f.what)}<small>${esc(name(c))} · <span class="${f.od?'od':''}">${esc(f.when)}</span></small></span></div>`}).join('')}</div>`
+ :'<div class="empty"><b>All caught up</b>No follow-ups due.</div>'}`;
+}
+function vTags(){
+ const cnt=t=>C.filter(c=>c.tags.includes(t)).length;
+ return `<div class="nav"></div><div class="big">Tags</div>
+ <div class="sec">Your tags</div><div class="list">${TAGS.map((t,i)=>`<button class="row" data-a="filt" data-v="${t}"><span class="av" style="background:${COLS[i]};width:28px;height:28px">${I.tag.replace('<svg','<svg width="16" height="16"')}</span><span class="nm">${t}</span><span style="color:var(--a-mute)">${cnt(t)} ›</span></button>`).join('')}</div>
+ <div class="sec">Smart lists, updated automatically</div><div class="list">${Object.keys(SMART).map(t=>`<button class="row" data-a="filt" data-v="${t}"><span class="nm">${t}</span><span style="color:var(--a-mute)">${C.filter(SMART[t]).length} ›</span></button>`).join('')}</div>`;
+}
+function vSheet(){
+ const s=S.sheet;if(!s)return'';
+ let h='';
+ if(s.k==='tag')h=`<h4>Add tag to ${s.ids.length} contact${s.ids.length>1?'s':''}</h4><div class="list">${TAGS.map(t=>`<button class="row" data-a="applytag" data-v="${t}"><span class="nm">${t}</span></button>`).join('')}</div>`;
+ if(s.k==='copy')h=`<h4>Copy ${s.ids.length} contact${s.ids.length>1?'s':''} to</h4><div class="list"><button class="row" data-a="applycopy" data-v="gmail"><span class="nm">Gmail</span></button><button class="row" data-a="applycopy" data-v="icloud"><span class="nm">iCloud</span></button><button class="row" data-a="applycopy" data-v="both"><span class="nm">Both accounts</span></button></div>`;
+ if(s.k==='del')h=`<h4>Delete ${s.ids.length} contact${s.ids.length>1?'s':''}?</h4><p style="text-align:center;color:var(--a-mute);font-size:13px;margin:0 0 12px">They’ll be removed from iCloud and Gmail. You can undo for 30 days.</p><button class="btn d" style="width:100%;background:var(--a-card)" data-a="applydel">Delete</button>`;
+ return `<div class="dim" data-a="close"><div class="sheet" data-a="stop">${h}<button class="btn" style="width:100%;margin-top:10px;background:var(--a-card)" data-a="close">Cancel</button></div></div>`;
+}
+function render(){
+ const v={list:vList,detail:vDetail,cleanup:vCleanup,follow:vFollow,tags:vTags}[S.screen]();
+ const n=issues(),sel=S.sel.size,tab=S.screen==='detail'?'list':S.screen;
+ const bar=S.select?`<div class="bulk"><button data-a="bulk" data-v="tag" ${sel?'':'disabled'}>Tag</button><button data-a="bulk" data-v="copy" ${sel?'':'disabled'}>Copy to</button><button data-a="bulk" data-v="merge" ${sel>1?'':'disabled'}>Merge</button><button data-a="bulk" data-v="del" style="${sel?'color:var(--red)':''}" ${sel?'':'disabled'}>Delete</button></div>`
+ :`<div class="tabs">${[['list','Contacts',I.people],['cleanup','Cleanup',I.wand],['follow','Follow-ups',I.bell],['tags','Tags',I.tag]].map(([k,t,ic])=>`<button class="${tab===k?'on':''}" data-a="go" data-v="${k}">${ic}${t}${k==='cleanup'&&n?`<span class="badge">${n}</span>`:''}${k==='follow'&&F.length?`<span class="badge">${F.length}</span>`:''}</button>`).join('')}</div>`;
+ const keep=document.activeElement&&document.activeElement.id==='q';
+ app.innerHTML=`<div class="sb"><span>9:41</span><span class="isl"></span><span>●●● ▮</span></div><div class="body">${v}</div>${bar}${vSheet()}${S.toast?`<div class="toast">${esc(S.toast)}</div>`:''}`;
+ if(keep){const q=document.getElementById('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+ tick();
+}
+let tt;
+const toast=m=>{S.toast=m;clearTimeout(tt);tt=setTimeout(()=>{S.toast='';render()},2200)};
+app.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}});
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,v=b.dataset.v;
+ if(a==='stop')return;
+ if(a==='go'){S.screen=v;S.select=false;S.sel.clear()}
+ if(a==='select'){S.select=!S.select;S.sel.clear()}
+ if(a==='tag')S.tag=v;
+ if(a==='filt'){S.tag=v;S.screen='list'}
+ if(a==='open'){S.detail=v;S.screen='detail'}
+ if(a==='pick'){S.sel.has(v)?S.sel.delete(v):S.sel.add(v)}
+ if(a==='seg')S.seg=v;
+ if(a==='res'){const x=X[+v];const c=get(x.cid);X.splice(+v,1);toast(`${name(c)}: ${b.dataset.w} value saved to both accounts`)}
+ if(a==='merge'){const [p,q]=D[+v];const A=get(p),B=get(q);
+  A.ph=A.ph||B.ph;A.em=A.em||B.em;A.co=A.co||B.co;A.acc=[...new Set([...A.acc,...B.acc])];A.tags=[...new Set([...A.tags,...B.tags])];
+  C.splice(C.indexOf(B),1);D.splice(+v,1);toast(`Merged ${name(A)}. Saved in iCloud and Gmail.`)}
+ if(a==='nodup'){D.splice(+v,1);toast('Got it. They won’t be suggested again.')}
+ if(a==='fix'){const x=FX[+v];if(x.k==='fmt')C.forEach(c=>c.ph=fmt(c.ph));if(x.k==='name'){const u=get('unk');if(u){u.f='Plumber';u.l='(from Gmail)'}}FX.splice(+v,1);toast(x.k==='fmt'?'Phone numbers formatted':'Named it "Plumber". Edit any time.')}
+ if(a==='done'){F.splice(+v,1);toast('Follow-up done')}
+ if(a==='copy1'){const c=get(v);c.acc=['icloud','gmail'];toast(`${name(c)} is now in both accounts`)}
+ if(a==='addtag')S.sheet={k:'tag',ids:[v]};
+ if(a==='bulk'){const ids=[...S.sel];if(v==='merge'){const A=get(ids[0]);ids.slice(1).forEach(id=>{const B=get(id);A.acc=[...new Set([...A.acc,...B.acc])];A.tags=[...new Set([...A.tags,...B.tags])];C.splice(C.indexOf(B),1);D=D.filter(p=>!p.includes(id))});S.sel.clear();S.select=false;toast(`Merged ${ids.length} into ${name(A)}`)}else S.sheet={k:v,ids}}
+ if(a==='applytag'){S.sheet.ids.forEach(id=>{const c=get(id);if(!c.tags.includes(v))c.tags.push(v)});toast(`Tagged ${S.sheet.ids.length} as ${v}`);S.sheet=null;S.select=false;S.sel.clear()}
+ if(a==='applycopy'){S.sheet.ids.forEach(id=>{const c=get(id);c.acc=v==='both'?['icloud','gmail']:[...new Set([...c.acc,v])]});toast(`Copied ${S.sheet.ids.length} contact${S.sheet.ids.length>1?'s':''}`);S.sheet=null;S.select=false;S.sel.clear()}
+ if(a==='applydel'){const ids=S.sheet.ids;ids.forEach(id=>{C.splice(C.indexOf(get(id)),1);X=X.filter(x=>x.cid!==id);F=F.filter(f=>f.cid!==id);D=D.filter(p=>!p.includes(id))});toast(`Deleted ${ids.length}. Undo in Recently Deleted.`);S.sheet=null;S.select=false;S.sel.clear()}
+ if(a==='close')S.sheet=null;
+ render();
+});
+render();
+}
+</script>
